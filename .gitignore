@@ -1,0 +1,19 @@
+# Private game copies, save data, dependencies and generated files
+/Backups/
+/Extracted/
+/Release[0-9]*/
+/Loopback/
+/Smoke/
+/tasks/
+*.zip
+*.dll
+*.exe
+*.rsp
+*.log
+*.pdb
+*.tmp
+__pycache__/
+SaveData*
+.vs/
+bin/
+obj/
