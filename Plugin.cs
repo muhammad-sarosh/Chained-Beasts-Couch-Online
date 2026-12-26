@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using BepInEx;
+using BepInEx.Configuration;
+using Rewards = GameLevel._UnlocksCoroutine_d__167;
 using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
 using UnityEngine;
@@ -10,7 +12,7 @@ using Il2CppInterop.Runtime.InteropTypes.Arrays;
 
 namespace CouchOnline;
 
-[BepInPlugin("chainedbeasts.couchonline", "Chained Beasts Couch Online", "0.2.3")]
+[BepInPlugin("chainedbeasts.couchonline", "Chained Beasts Couch Online", "0.2.4")]
 public sealed partial class Plugin : BasePlugin
 {
     internal static BepInEx.Logging.ManualLogSource LogSource;
@@ -46,6 +48,11 @@ public sealed partial class Plugin : BasePlugin
         var patches = new Harmony("chainedbeasts.couchonline");
         try
         {
+            sharedXp = Config.Bind("Progression", "ShareBeastXP", false,
+                "Award end-of-run beast XP for local guests in online games. False awards only P1 on this PC.");
+            Hook(patches, typeof(Rewards), "MoveNext", nameof(BeginRewards), nameof(EndRewards));
+            Hook(patches, typeof(PersistentData.Data), "AddBeastExperience", nameof(AllowBeastXp));
+            Hook(patches, typeof(UIReveal), "RevealExperience", nameof(AllowBeastXp));
             Hook(patches, typeof(GameManager), "Update", post: nameof(Update));
             Hook(patches, typeof(GameServerLobby), "OnNetworkSpawn", post: nameof(LobbyStarted));
             Hook(patches, typeof(GameServerLobby), "OnNetworkDespawn", post: nameof(LobbyEnded));
@@ -85,7 +92,7 @@ public sealed partial class Plugin : BasePlugin
             }
 #endif
             AddComponent<Notice>();
-            Log.LogInfo("Couch Online 0.2.3 active");
+            Log.LogInfo("Couch Online 0.2.4 active");
         }
         catch (Exception ex)
         {
@@ -108,6 +115,28 @@ public sealed partial class Plugin : BasePlugin
         var method = AccessTools.Method(type, name) ?? throw new MissingMethodException(type.Name, name);
         h.Patch(method, pre == null ? null : new HarmonyMethod(typeof(Plugin), pre),
             post == null ? null : new HarmonyMethod(typeof(Plugin), post));
+    }
+
+    static ConfigEntry<bool> sharedXp;
+    [ThreadStatic] static Rewards activeRewards;
+
+    // The iterator advances one player at a time, sometimes several in one frame.
+    static void BeginRewards(Rewards __instance, ref Rewards __state)
+    {
+        __state = activeRewards;
+        activeRewards = !sharedXp.Value && Shared ? __instance : null;
+    }
+
+    static void EndRewards(Rewards __state) => activeRewards = __state;
+
+    static bool AllowBeastXp(BeastType __0)
+    {
+        var data = activeRewards?._data_5__6;
+        if (data == null || data.BeastType != __0 || !NetworkSession.InstanceExists) return true;
+        var id = NetworkSession.Instance.GetClientByPlayerIndex((ulong)data.playerID);
+        if (id == null || id.NetworkID != Net.LocalClientId || id.LocalID == 0) return true;
+        LogSource.LogInfo($"Shared beast XP off: skipping P{id.LocalID + 1} {__0}");
+        return false;
     }
 
     static void LobbyStarted(GameServerLobby __instance)
@@ -194,19 +223,31 @@ public sealed partial class Plugin : BasePlugin
             }
             if (occupied && !manual) continue;
             if (slot == ulong.MaxValue) continue;
-            if (!manual && !pad.startButton.wasPressedThisFrame)
-            {
-                if (orderedClaims) continue;
-                var previous = lostPads[slot];
-                if (previous.Pointer != pad.Pointer && (returningPad?.Pointer != pad.Pointer || previous.layout != pad.layout)) continue;
-            }
+            bool requested = manual || pad.startButton.wasPressedThisFrame;
             for (int j = 0; j < count; j++)
             {
                 var id = locals[j];
                 if (id.LocalID != slot) continue;
                 var user = GameInput.GetClientInput(id)?.TryCast<GameInput.LocalUser>();
                 if (user == null) break;
-                user.ReassignDevice(pad);
+                // Unity can pair the replacement itself while the mod is waiting for Start.
+                bool paired = false;
+                if (user.user.valid)
+                {
+                    var devices = user.user.pairedDevices;
+                    for (int k = 0; k < devices.Count; k++)
+                        if (devices[k].Pointer == pad.Pointer) paired = true;
+                }
+                if (!requested)
+                {
+                    var previous = lostPads[slot];
+                    bool auto = !orderedClaims && (previous.Pointer == pad.Pointer ||
+                        (returningPad?.Pointer == pad.Pointer && previous.layout == pad.layout));
+                    bool inUse = paired && (pad.leftStick.IsActuated(0.4f) || pad.dpad.IsActuated(0.5f) ||
+                        pad.buttonSouth.wasPressedThisFrame || pad.buttonEast.wasPressedThisFrame);
+                    if (!auto && !inUse) break;
+                }
+                if (manual || !paired || user.Device?.Pointer != pad.Pointer) user.ReassignDevice(pad);
                 GameInput.assignedDevices[id] = pad;
                 GameInput.clientsAwaitingDeviceReplacement?.Remove(id);
                 if (slot > 0 && slot <= (ulong)GuestDevices.Count) GuestDevices[(int)slot - 1] = pad;

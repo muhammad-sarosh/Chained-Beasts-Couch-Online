@@ -161,6 +161,31 @@ public sealed partial class Plugin
         return true;
     }
 
+    static void TestGuestXp(GameLevel level)
+    {
+        var locals = NetworkSession.Instance.LocalClients;
+        var account = new PersistentData.Data();
+        var routine = level.UnlocksCoroutine().Cast<GameLevel._UnlocksCoroutine_d__167>();
+        GameLevel._UnlocksCoroutine_d__167 saved = null;
+        BeginRewards(routine, ref saved);
+        try
+        {
+            for (int i = 0; i < Size(locals); i++)
+            {
+                var id = locals[i];
+                var data = new PlayerData(id);
+                data.playerID = (int)id.PlayerIndex;
+                data.beastType = BeastType.Bear;
+                routine._data_5__6 = data;
+                float before = account.GetBeastExperience(BeastType.Bear);
+                account.AddBeastExperience(BeastType.Bear, 1f, false);
+                float delta = account.GetBeastExperience(BeastType.Bear) - before;
+                Trace($"XP test sharing={sharedXp.Value} local={id.LocalID} delta={delta}");
+            }
+        }
+        finally { EndRewards(saved); }
+    }
+
     static void RecordExperience(BeastType __0, float __1)
     {
         Trace($"Account XP beast={__0} amount={__1}");
@@ -279,8 +304,19 @@ public sealed partial class Plugin
                 break;
             case 1: Press(primaryPad, true, start: true); break;
             case 2: Press(primaryPad, false, start: true); break;
-            case 3: Press(replacement, true, start: true); break;
-            case 4: Press(replacement, false, start: true); break;
+            case 3:
+                if (Environment.GetEnvironmentVariable("CB_PAD_TEST") == "recover")
+                {
+                    second.InputUser.Cast<GameInput.LocalUser>().ReassignDevice(replacement);
+                    MovePad(replacement, -1);
+                }
+                else Press(replacement, true, start: true);
+                break;
+            case 4:
+                Trace("Recovery prompt: " + (RecoveryMessage ?? "cleared"));
+                if (Environment.GetEnvironmentVariable("CB_PAD_TEST") == "recover") MovePad(replacement, 0);
+                else Press(replacement, false, start: true);
+                break;
             case 5: MovePad(primaryPad, 1); break;
             case 6: MovePad(primaryPad, 0); break;
             case 7: MovePad(replacement, -1); break;
@@ -342,6 +378,7 @@ public sealed partial class Plugin
             CheckAccountData(session);
             for (int i = 0; i < expected; i++) CheckInjuries(players.Players[i]);
             battleUntil = Time.realtimeSinceStartup + 5;
+            if (Environment.GetEnvironmentVariable("CB_PAD_TEST") == "recover") TestGuestXp(level);
         }
         if (primaryPad != null && count == 2) TestArenaPads(locals[0], locals[1]);
         if (round == 0 && Time.realtimeSinceStartup > battleUntil)
