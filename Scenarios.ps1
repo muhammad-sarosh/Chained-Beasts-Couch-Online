@@ -15,8 +15,11 @@ foreach($case in $Cases) {
     foreach ($role in 'Host','Guest') {
         $log = Get-Content "Loopback\$role.txt.status" -Raw
         if ($log -notmatch 'Returned to staging after battle. Checkpoint: True') { throw "$case $role did not return" }
+        $shared = [int]$seats[0] -gt 1 -or [int]$seats[1] -gt 1
+        if ($shared -and $log -notmatch 'Potion offers=[1-9]\d* restricted=0\b') {
+            throw "$case $role failed shared potion check"
+        }
         for ($slot = 0; $slot -lt ([int]$seats[0] + [int]$seats[1]); $slot++) {
-            $shared = if ($slot -lt [int]$seats[0]) { [int]$seats[0] -gt 1 } else { [int]$seats[1] -gt 1 }
             $enabled = !$shared
             if (!$log.Contains("Target slot=$slot data=$slot shared=$shared glare=$enabled cone=$enabled")) { throw "$case $role target $slot" }
             foreach ($type in 'Glare','ConeOfVision','WeakerAttack') {

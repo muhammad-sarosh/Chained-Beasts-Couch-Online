@@ -148,6 +148,19 @@ public sealed partial class Plugin
             return true;
         }
         testAfter = Time.realtimeSinceStartup + 2;
+        if (Environment.GetEnvironmentVariable("CB_RESTORE") != null)
+        {
+            Trace($"Restore step={testStep} checkpoint={lobby.Checkpoint != null} restoring={state.isRestoringCheckpoint}");
+            if (testStep == 0 && manager.Unity.IsHost) lobby.HandleNavigationRestoreCheckpointRpc(locals[0]);
+            if (testStep == 1 && manager.Unity.IsHost) lobby.HandleNavigationRestoreConfirmRpc(locals[0]);
+            if (testStep == 2)
+                for (int i = 0; i < count; i++)
+                    lobby.HandleNavigationRestoreSelectRpc(locals[i], (int)locals[i].PlayerIndex);
+            if (testStep >= 3 && manager.Unity.IsHost && state.allReady && !state.gameStarting)
+                lobby.HandleGameStart();
+            testStep++;
+            return true;
+        }
         for (int i = 0; i < count; i++)
         {
             var id = locals[i];
@@ -226,15 +239,9 @@ public sealed partial class Plugin
     static void CheckInjuries(Player player)
     {
         var data = player.PlayerData;
-        bool? saved = null;
-        TargetInjury(data, ref saved);
-        try
-        {
-            var glare = GameLibrary.Instance.GetInjuryDefinition(InjuryType.Glare);
-            var cone = GameLibrary.Instance.GetInjuryDefinition(InjuryType.ConeOfVision);
-            Trace($"Target slot={player.PlayerIndex} data={data.playerID} shared={targetShared} glare={glare.IsAvailableInMode} cone={cone.IsAvailableInMode}");
-        }
-        finally { ResetTarget(saved); }
+        var glare = GameLibrary.Instance.GetInjuryDefinition(InjuryType.Glare);
+        var cone = GameLibrary.Instance.GetInjuryDefinition(InjuryType.ConeOfVision);
+        Trace($"Target slot={player.PlayerIndex} data={data.playerID} shared={CouchSession} glare={glare.IsAvailableInMode} cone={cone.IsAvailableInMode}");
 
         foreach (var type in new[] { InjuryType.Glare, InjuryType.ConeOfVision, InjuryType.WeakerAttack })
         {
@@ -271,6 +278,36 @@ public sealed partial class Plugin
         if (Time.realtimeSinceStartup < nextInput || arenaStep > 9) return;
         nextInput = Time.realtimeSinceStartup + 0.45f;
         Trace($"Arena step={arenaStep} first={first.InputUser?.Device?.name}/{first.playerMoveInput.x} second={second.InputUser?.Device?.name}/{second.playerMoveInput.x}");
+        if (Environment.GetEnvironmentVariable("CB_PAD_TEST") == "picker")
+        {
+            switch (arenaStep++)
+            {
+                case 0:
+                    replacement = GuestDevices[0].Cast<Gamepad>();
+                    testKeyboard = InputSystem.AddDevice("Keyboard", "SwitchKeys", null).Cast<Keyboard>();
+                    AssignDevice(2, primaryPad);
+                    break;
+                case 1: MovePad(primaryPad, 1); break;
+                case 2:
+                    MovePad(primaryPad, 0);
+                    Key(testKeyboard.f3Key, true);
+                    break;
+                case 3: Key(testKeyboard.digit2Key, true); break;
+                case 4: Key(testKeyboard.f2Key, true); break;
+                case 5:
+                    var devices = second.InputUser.Cast<GameInput.LocalUser>().user.pairedDevices;
+                    for (int i = 0; i < devices.Count; i++) Trace("P2 device " + devices[i].name);
+                    Key(testKeyboard.aKey, true);
+                    break;
+                case 6:
+                    Key(testKeyboard.aKey, false);
+                    AssignDevice(2, primaryPad);
+                    break;
+                case 7: MovePad(primaryPad, 1); break;
+                case 8: MovePad(primaryPad, 0); break;
+            }
+            return;
+        }
         if (testKeyboard != null)
         {
             if (arenaStep == 0)
@@ -343,6 +380,17 @@ public sealed partial class Plugin
         {
             string status = $"Staging: {lobby.ActiveSceneState} {lobby.PreBattleState.Value} {lobby.readyState} {lobby.playerReadyCount}";
             if (last != status) { Trace(status); last = status; }
+            if (Environment.GetEnvironmentVariable("CB_RESTORE") != null && lobby.ActiveSceneState == GameLobby.eSceneState.RUNNING)
+            {
+                if (round == 0)
+                {
+                    for (int i = 0; i < expected; i++)
+                        Trace($"Restore slot={i} beast={players.Players[i].PlayerData.BeastType} hp={players.Players[i].PlayerData.hp}");
+                    Trace("Returned to staging after restore");
+                    round = 2;
+                }
+                return;
+            }
             if (round == 1 && lobby.ActiveSceneState == GameLobby.eSceneState.RUNNING)
             {
                 Trace("Returned to staging after battle. Checkpoint: " + (session.LastCheckpoint != null));
@@ -376,6 +424,21 @@ public sealed partial class Plugin
             }
             Trace($"Injuries: {restricted} restricted, {available} available; shared={Shared} mode={GameManager.Instance.CurrentGameMode} local clients={Size(session.LocalClients)}");
             CheckAccountData(session);
+            int offers = 0;
+            int blocked = 0;
+            for (int seed = 0; seed < 100; seed++)
+            {
+                InjuryType mission = InjuryType.None;
+                var potions = InjuryGenerator.GeneratePotions(session.runDataManager, expected, seed, out mission);
+                for (int p = 0; p < potions.Count; p++)
+                {
+                    var type = potions[p].injury;
+                    if ((int)type <= (int)InjuryType.None) continue;
+                    offers++;
+                    if (Restricted(GameLibrary.Instance.GetInjuryDefinition(type))) blocked++;
+                }
+            }
+            Trace($"Potion offers={offers} restricted={blocked}");
             for (int i = 0; i < expected; i++) CheckInjuries(players.Players[i]);
             battleUntil = Time.realtimeSinceStartup + 5;
             if (Environment.GetEnvironmentVariable("CB_PAD_TEST") == "recover") TestGuestXp(level);

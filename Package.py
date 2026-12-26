@@ -4,7 +4,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
 root = Path("Smoke")
-with ZipFile("CouchOnline-0.2.4-test.zip", "w", ZIP_DEFLATED, compresslevel=3) as archive:
+with ZipFile("CouchOnline-0.2.5-test.zip", "w", ZIP_DEFLATED, compresslevel=3) as archive:
     for script in ("Install.cmd", "Install.ps1", "Backup.ps1"):
         archive.write(script)
     archive.write("InstallLinux.py")
@@ -20,11 +20,11 @@ exec python3 "$(dirname "$0")/InstallLinux.py" "$@"
     for name in ("winhttp.dll", "doorstop_config.ini", ".doorstop_version"):
         archive.write(root / name, "Payload/" + name)
     archive.write("ChainedBeasts.CouchOnline.dll", "Payload/BepInEx/plugins/ChainedBeasts.CouchOnline.dll")
-with ZipFile("CouchOnline-0.2.4-test.zip", "a", ZIP_DEFLATED) as archive:
+with ZipFile("CouchOnline-0.2.5-test.zip", "a", ZIP_DEFLATED) as archive:
     hashes = {name[len("Payload/"):]: hashlib.sha256(archive.read(name)).hexdigest()
               for name in archive.namelist() if name.startswith("Payload/")}
     archive.writestr("Payload.json", json.dumps(hashes))
-with ZipFile("CouchOnline-0.2.4-test.zip") as archive:
+with ZipFile("CouchOnline-0.2.5-test.zip") as archive:
     assert archive.testzip() is None
     assert not any("DirectLab" in f or ".Test.dll" in f or "SaveData" in f for f in archive.namelist())
     print(len(archive.namelist()), "files verified")

@@ -121,6 +121,9 @@ public sealed class Plugin : BasePlugin
                     prefix: new HarmonyMethod(typeof(Plugin), nameof(BlockWrite)));
                 harmony.Patch(AccessTools.Method(typeof(Platforms.Steam), "UpdateAchievement"),
                     prefix: new HarmonyMethod(typeof(Plugin), nameof(BlockAchievement)));
+                if (Environment.GetEnvironmentVariable("CB_RESTORE") != null)
+                    harmony.Patch(AccessTools.Method(typeof(Platforms.Steam), "ReadFile"),
+                        prefix: new HarmonyMethod(typeof(Plugin), nameof(ReadCheckpointFixture)));
                 Status("Automated test enabled; Steam save writes and achievements disabled.");
             }
             if (AutoTest)
@@ -182,6 +185,16 @@ public sealed class Plugin : BasePlugin
         __result = Il2CppSystem.Threading.Tasks.Task.CompletedTask;
         return false;
     }
+    private static bool ReadCheckpointFixture(string __0,
+        ref Il2CppSystem.Threading.Tasks.Task<Il2CppStructArray<byte>> __result)
+    {
+        if (__0 != "SaveData") return true;
+        var bytes = File.ReadAllBytes(Environment.GetEnvironmentVariable("CB_RESTORE"));
+        __result = Il2CppSystem.Threading.Tasks.Task.FromResult(new Il2CppStructArray<byte>(bytes));
+        Status("Read checkpoint fixture");
+        return false;
+    }
+
     private static bool InstanceRead(string __0, object __1,
         ref Il2CppSystem.Threading.Tasks.Task<Il2CppStructArray<byte>> __result)
     {
@@ -449,6 +462,3 @@ public sealed class Plugin : BasePlugin
         catch (Exception e) { Status("Direct lab command failed: " + e); }
     }
 }
-
-
-

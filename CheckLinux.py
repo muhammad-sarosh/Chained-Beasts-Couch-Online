@@ -3,7 +3,7 @@ import tempfile, os, subprocess, zipfile, sys, json, hashlib
 with tempfile.TemporaryDirectory(dir=Path.cwd()) as tmp:
     root = Path(tmp)
     kit = root / 'Installer folder'
-    with zipfile.ZipFile('CouchOnline-0.2.4-test.zip') as z:
+    with zipfile.ZipFile('CouchOnline-0.2.5-test.zip') as z:
         z.extractall(kit)
     steam = root / '.var/app/com.valvesoftware.Steam/data/Steam/steamapps'
     steam.mkdir(parents=True)

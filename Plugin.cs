@@ -12,7 +12,7 @@ using Il2CppInterop.Runtime.InteropTypes.Arrays;
 
 namespace CouchOnline;
 
-[BepInPlugin("chainedbeasts.couchonline", "Chained Beasts Couch Online", "0.2.4")]
+[BepInPlugin("chainedbeasts.couchonline", "Chained Beasts Couch Online", "0.2.5")]
 public sealed partial class Plugin : BasePlugin
 {
     internal static BepInEx.Logging.ManualLogSource LogSource;
@@ -21,7 +21,6 @@ public sealed partial class Plugin : BasePlugin
     internal static int JoiningSeats;
     internal static readonly Dictionary<ulong, int> Reservations = new();
     internal static readonly HashSet<ulong> Pairs = new();
-    static bool? targetShared;
     static bool pendingGuests;
     internal static NetworkManager Net => NetworkManagerEx.Instance.Unity;
     internal static ITransportController Transport => NetworkManagerEx.Instance.Transport;
@@ -74,7 +73,6 @@ public sealed partial class Plugin : BasePlugin
             Hook(patches, typeof(GameServerLobby), "HandleQuitOrDisconnect", nameof(Leave));
             Hook(patches, typeof(GameInput), "OnDeviceChange", nameof(ObservePad));
             Hook(patches, typeof(GameInput), "TryReassignLostDevice", nameof(AllowReassignment), nameof(RestoreMode));
-            Hook(patches, typeof(InjuryGenerator), "GetRandomInjury", nameof(TargetInjury), nameof(ResetTarget));
             Hook(patches, typeof(InjuryDef), "get_IsAvailableInMode", post: nameof(FilterInjury));
             Hook(patches, typeof(Player), "HasInjury", post: nameof(SuppressInjury));
             Hook(patches, typeof(NetworkSession), "RefreshClientDataRpc", post: nameof(RefreshGuest));
@@ -92,7 +90,7 @@ public sealed partial class Plugin : BasePlugin
             }
 #endif
             AddComponent<Notice>();
-            Log.LogInfo("Couch Online 0.2.4 active");
+            Log.LogInfo("Couch Online 0.2.5 active");
         }
         catch (Exception ex)
         {
@@ -156,7 +154,7 @@ public sealed partial class Plugin : BasePlugin
         Pairs.Clear();
         JoiningSeats = 0;
         pendingGuests = false;
-        targetShared = null;
+        picker = -1;
         orderedClaims = false;
         lostPads.Clear();
         returningPad = null;
@@ -263,7 +261,8 @@ public sealed partial class Plugin : BasePlugin
 
     static void Update(GameManager __instance)
     {
-        bool reconnecting = RecoverPads();
+        bool choosing = UpdatePicker();
+        bool reconnecting = !choosing && RecoverPads();
 #if SMOKE
         if (Environment.GetEnvironmentVariable("CB_SMOKE") == "1") { TestHost(__instance); return; }
         if (Environment.GetEnvironmentVariable("CB_SMOKE") == "loop")
@@ -277,7 +276,7 @@ public sealed partial class Plugin : BasePlugin
             return;
         }
 #endif
-        if (reconnecting || !NetworkManagerEx.InstanceExists || !GameManager.initialised || GameInput.assignedDevices == null) return;
+        if (choosing || reconnecting || !NetworkManagerEx.InstanceExists || !GameManager.initialised || GameInput.assignedDevices == null) return;
         var menu = __instance.State == GameManager.eState.MENU && !NetworkSession.InstanceExists;
         if (!menu && (!Online || Lobby == null || Lobby.IsGameLaunching)) return;
         if (!menu && NetworkSession.InstanceExists) BindGuest(NetworkSession.Instance);
@@ -403,29 +402,22 @@ public sealed partial class Plugin : BasePlugin
 
     static void FilterInjury(InjuryDef __instance, ref bool __result)
     {
-        if (__result && Restricted(__instance) && Online && (targetShared ?? Shared)) __result = false;
+        if (__result && Restricted(__instance) && CouchSession) __result = false;
     }
 
-    static void TargetInjury(PlayerData __0, ref bool? __state)
+    static bool CouchSession
     {
-        __state = targetShared;
-        targetShared = __0 == null ? null : SharesScreen(__0.playerID);
+        get
+        {
+            if (!NetworkSession.InstanceExists || !Online) return false;
+            var clients = NetworkSession.Instance.Clients;
+            if (clients == null) return false;
+            int count = clients.Cast<Il2CppSystem.Collections.Generic.ICollection<ClientIdentifier>>().Count;
+            for (int i = 0; i < count; i++)
+                if (clients[i] != null && clients[i].LocalID > 0) return true;
+            return false;
+        }
     }
-
-    // The host also evaluates effects for remote players. Resolve their own screen.
-    static bool? SharesScreen(int slot)
-    {
-        if (slot < 0 || slot >= 4 || !NetworkSession.InstanceExists || !Online) return null;
-        var id = NetworkSession.Instance.GetClientByPlayerIndex((ulong)slot);
-        if (id == null) return null;
-        var clients = NetworkSession.Instance.Clients;
-        int count = clients.Cast<Il2CppSystem.Collections.Generic.ICollection<ClientIdentifier>>().Count;
-        int seats = 0;
-        for (int i = 0; i < count; i++)
-            if (clients[i].NetworkID == id.NetworkID) seats++;
-        return seats > 1;
-    }
-    static void ResetTarget(bool? __state) => targetShared = __state;
 
     static bool Restricted(InjuryDef injury) => injury != null &&
         (injury.OfferModifiers & OfferModifiers.NotInLocalMultiplayer) != 0;
@@ -434,7 +426,7 @@ public sealed partial class Plugin : BasePlugin
     {
         if (__result > 0 && GameLibrary.InstanceExists &&
             Restricted(GameLibrary.Instance.GetInjuryDefinition(__0)) &&
-            (SharesScreen((int)__instance.PlayerIndex) ?? (__instance.IsOwner && Shared))) __result = 0;
+            CouchSession) __result = 0;
     }
 
     static void RefreshGuest(NetworkSession __instance)
@@ -543,7 +535,7 @@ public sealed class Notice : MonoBehaviour
     }
     public void OnGUI()
     {
-        var prompt = Plugin.RecoveryMessage;
+        var prompt = Plugin.PickerMessage ?? Plugin.RecoveryMessage;
         if (prompt == null && Time.realtimeSinceStartup >= until) return;
         GUI.Box(new Rect((Screen.width - 620) / 2, 24, 620, 42), prompt ?? message);
     }

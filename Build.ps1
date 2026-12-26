@@ -15,7 +15,7 @@ $libs += 'BepInEx.Core','BepInEx.Unity.IL2CPP','Il2CppInterop.Runtime','0Harmony
 $libs += 'Assembly-CSharp','Unity.Netcode.Runtime','UnityEngine.CoreModule','Unity.InputSystem','UnityEngine.InputLegacyModule','UnityEngine.IMGUIModule','UnityEngine.TextRenderingModule','Il2Cppmscorlib','Il2CppSystem.Core','Unity.Collections','UnityEngine.AudioModule','Cinemachine' | % { "$ref\BepInEx\interop\$_.dll" }
 $args = @('-nostdlib+', '-target:library', '-langversion:latest', '-out:ChainedBeasts.CouchOnline.dll')
 $args += $libs | % { '-r:"' + $_ + '"' }
-$args += 'Plugin.cs', 'Admission.cs', 'SeatCount.cs'
+$args += 'Plugin.cs', 'DevicePicker.cs', 'Admission.cs', 'SeatCount.cs'
 if ($Smoke) {
     $args += '-define:SMOKE', 'HostTest.cs', 'LoopbackHarness.cs', 'LoopbackTest.cs', ('-r:"' + $ref + '\BepInEx\interop\Unity.Networking.Transport.dll"')
     $args = $args.Replace('-out:ChainedBeasts.CouchOnline.dll', '-out:ChainedBeasts.CouchOnline.Test.dll')

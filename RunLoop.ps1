@@ -13,6 +13,8 @@ $env:CB_DIRECT_READY = "$PWD\Loopback\ready.txt"
 $dir = "$PWD\Loopback"
 if (!(Get-Process steam -ErrorAction SilentlyContinue)) { throw 'Steam required' }
 if (!("GameAudio" -as [type])) { Add-Type -Path Silence.cs }
+Add-Type -AssemblyName System.Windows.Forms
+if ([System.Windows.Forms.Screen]::AllScreens.Count -lt 2) { throw 'Monitor 2 is unavailable.' }
 $processes = @()
 Set-Content $env:CB_DIRECT_READY 'wait'
 try {
