@@ -12,7 +12,7 @@
   "requires": {},
   "updates": {
     "provider": "github",
-    "repository": "muhammad-sarosh/Chained-Beasts-Couch-Online-Mod",
+    "repository": "muhammad-sarosh/Chained-Beasts-Couch-Online",
     "asset": "CouchOnline-{version}.zip"
   }
 }
