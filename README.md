@@ -2,7 +2,7 @@
 
 Play **Chained Beasts** with friends on the same couch and online in one party of up to four players. Each PC runs one copy of the game and uses one Steam account. Two pairs can play from two PCs, a trio can invite a fourth player, or a pair can join two friends playing separately.
 
-**[Download the mod from GitHub Releases](https://github.com/muhammad-sarosh/Chained-Beasts-Couch-Online-Mod/releases)** · [Installation](#installation) · [Starting a party](#starting-a-party) · [Switching devices](#switching-devices) · [Progression](#progression)
+**[Download the mod from GitHub Releases](https://github.com/muhammad-sarosh/Chained-Beasts-Couch-Online/releases)** · [Installation](#installation) · [Starting a party](#starting-a-party) · [Switching devices](#switching-devices) · [Progression](#progression)
 
 ## Installation
 
@@ -99,6 +99,6 @@ From the project root, run `./Build.ps1` in PowerShell, then `python Package.py`
 
 - **F2 does nothing:** Connect a controller for P1 first. If you're joining someone else's lobby, register the keyboard guest at the main menu before joining.
 - **The mod doesn't load:** Check `BepInEx/LogOutput.log` in the game folder for `Couch Online 0.2.5 active`. On Proton, check the game's launch options.
-- **Installation stops on a conflicting file:** Keep the existing file and note its path. Include it when [reporting the issue](https://github.com/muhammad-sarosh/Chained-Beasts-Couch-Online-Mod/issues), along with your platform, game and mod versions, party setup, and relevant log lines. Remove any personal information before posting.
+- **Installation stops on a conflicting file:** Keep the existing file and note its path. Include it when [reporting the issue](https://github.com/muhammad-sarosh/Chained-Beasts-Couch-Online/issues), along with your platform, game and mod versions, party setup, and relevant log lines. Remove any personal information before posting.
 
 Chained Beasts Couch Online is an unofficial community mod built with BepInEx and Harmony.
