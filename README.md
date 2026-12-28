@@ -6,7 +6,7 @@ Play **Chained Beasts** with friends on the same couch and online in one party o
 
 ## Installation
 
-Version **0.2.5** supports **Chained Beasts 1.2.0** (Steam build **27542405**). Everyone in the online lobby should install the same mod version, including friends playing alone.
+Version **0.2.6** supports **Chained Beasts 1.2.0** (Steam build **27542405**). Everyone in the online lobby should install the same mod version, including friends playing alone.
 
 Launch the game once through Steam, then close it before installing. Choose one installation method.
 
@@ -20,7 +20,7 @@ The manager can adopt a matching existing plugin. Back up your saves separately 
 
 ### Standalone installer
 
-Download the standalone ZIP containing `Install.cmd` and `Install.sh` from the release assets and extract it completely. The original v0.2.5 standalone ZIP was named `CouchOnline-0.2.5.zip`. Check the contents if you have an older download. GitHub's source archives contain neither installable package.
+Download the standalone ZIP (`CouchOnline-0.2.6-standalone.zip`) containing `Install.cmd` and `Install.sh` from the release assets and extract it completely. The original v0.2.5 standalone ZIP was named `CouchOnline-0.2.5.zip`. Check the contents if you have an older download. GitHub's source archives contain neither installable package.
 
 The standalone installer checks the game build and backs up existing saves in the extracted folder's `Backups` directory before installing. Keep that folder if you want to retain the backup.
 
@@ -98,7 +98,7 @@ From the project root, run `./Build.ps1` in PowerShell, then `python Package.py`
 ## Troubleshooting
 
 - **F2 does nothing:** Connect a controller for P1 first. If you're joining someone else's lobby, register the keyboard guest at the main menu before joining.
-- **The mod doesn't load:** Check `BepInEx/LogOutput.log` in the game folder for `Couch Online 0.2.5 active`. On Proton, check the game's launch options.
+- **The mod doesn't load:** Check `BepInEx/LogOutput.log` in the game folder for `Couch Online 0.2.6 active`. On Proton, check the game's launch options.
 - **Installation stops on a conflicting file:** Keep the existing file and note its path. Include it when [reporting the issue](https://github.com/muhammad-sarosh/Chained-Beasts-Couch-Online/issues), along with your platform, game and mod versions, party setup, and relevant log lines. Remove any personal information before posting.
 
 Chained Beasts Couch Online is an unofficial community mod built with BepInEx and Harmony.
