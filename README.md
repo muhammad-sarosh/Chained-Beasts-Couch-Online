@@ -12,7 +12,7 @@ Launch the game once through Steam, then close it before installing. Choose one 
 
 ### BeastManager (Windows)
 
-Already have BeastManager? Follow these steps. Otherwise, skip to the standalone instructions below.
+Install [BeastManager](https://github.com/muhammad-sarosh/BeastManager) first, or skip to the standalone instructions below to play without it.
 
 1. Download [CouchOnline-0.2.6.zip](https://github.com/muhammad-sarosh/Chained-Beasts-Couch-Online/releases/download/v0.2.6/CouchOnline-0.2.6.zip). Leave the ZIP intact for import.
 2. In BeastManager, confirm the Chained Beasts folder under **Settings**. Drag the ZIP into **Library** or choose **Import ZIP**.
