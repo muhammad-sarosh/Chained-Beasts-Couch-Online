@@ -8,17 +8,27 @@ Play **Chained Beasts** with friends on the same couch and online in one party o
 
 Version **0.2.5** supports **Chained Beasts 1.2.0** (Steam build **27542405**). Everyone in the online lobby should install the same mod version, including friends playing alone.
 
-1. Launch the game through Steam once, then close it.
-2. Under **Assets** on the release page, download **CouchOnline-0.2.5.zip**. The GitHub **Source code** archives omit the installer payload.
-3. Extract the entire ZIP and follow the steps for your platform.
+Launch the game once through Steam, then close it before installing. Choose one installation method.
 
-The installer checks the game build and backs up existing saves in the extracted folder's `Backups` directory before installing. Keep that folder if you want to retain the backup.
+### BeastManager (Windows)
 
-### Windows
+1. Download the manager package from **Assets** on the release page. Keep the ZIP intact. It contains `mod.json`, `icon.png`, and the Couch Online plugin.
+2. In BeastManager, confirm the Chained Beasts folder under **Settings**. Drag the ZIP into **Library** or choose **Import ZIP**.
+3. Accept the loader prompt if needed. Enable **Couch Online** in your active profile and launch modded.
+
+The manager can adopt a matching existing plugin. Back up your saves separately before installing through the manager. After the first launch, use **Configure** to edit the generated settings with the game closed.
+
+### Standalone installer
+
+Download the standalone ZIP containing `Install.cmd` and `Install.sh` from the release assets and extract it completely. The original v0.2.5 standalone ZIP was named `CouchOnline-0.2.5.zip`. Check the contents if you have an older download. GitHub's source archives contain neither installable package.
+
+The standalone installer checks the game build and backs up existing saves in the extracted folder's `Backups` directory before installing. Keep that folder if you want to retain the backup.
+
+#### Windows
 
 Run **Install.cmd** from the extracted folder. When the installer confirms success, launch the game normally through Steam.
 
-### Linux and Steam Deck
+#### Linux and Steam Deck
 
 Use the Windows version of the game through **Proton**. The installer requires **Python 3**. On Steam Deck, use Desktop Mode for installation.
 
@@ -76,6 +86,14 @@ Set it back to `false` for P1-only XP. Each PC chooses independently. This setti
 
 - **Afflictions:** If any PC has a couch guest, the mod filters the game's 23 couch-incompatible injuries for the entire party, including shared doctor potions. When everyone plays on separate PCs, normal injury rules apply.
 - **Resuming a run:** Recreate the party and use the game's checkpoint restore option. A three-player checkpoint was tested with two players on the host PC and one remote player. Restoring with a different host or party composition remains unverified.
+
+## Packaging a release
+
+From the project root, run `./Build.ps1` in PowerShell, then `python Package.py`. The build expects the local Roslyn compiler in `tasks/netcore/bincore` and BepInEx runtime and interop references in `Smoke`. These dependencies are excluded from Git.
+
+- Publish `dist/CouchOnline-<version>.zip` as the BeastManager asset. Its filename must match the GitHub update pattern in `mod.json`.
+- Run `python Package.py --standalone` to also build `dist/CouchOnline-<version>-standalone.zip` with the loader and installers.
+- Keep the version in `mod.json` and the plugin version in `Plugin.cs` in sync. Tag the release `v<version>`.
 
 ## Troubleshooting
 

@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "gameBuild": 27542405,
+  "id": "couch-online",
+  "name": "Couch Online",
+  "version": "0.2.5",
+  "scope": "everyone",
+  "description": "Bring local players into a shared online party of four.",
+  "configs": [
+    "chainedbeasts.couchonline.cfg"
+  ],
+  "requires": {},
+  "updates": {
+    "provider": "github",
+    "repository": "muhammad-sarosh/Chained-Beasts-Couch-Online-Mod",
+    "asset": "CouchOnline-{version}.zip"
+  }
+}
