@@ -12,7 +12,9 @@ Launch the game once through Steam, then close it before installing. Choose one 
 
 ### BeastManager (Windows)
 
-1. Download the manager package from **Assets** on the release page. Keep the ZIP intact. It contains `mod.json`, `icon.png`, and the Couch Online plugin.
+Already have BeastManager? Follow these steps. Otherwise, skip to the standalone instructions below.
+
+1. Download [CouchOnline-0.2.6.zip](https://github.com/muhammad-sarosh/Chained-Beasts-Couch-Online/releases/download/v0.2.6/CouchOnline-0.2.6.zip). Leave the ZIP intact for import.
 2. In BeastManager, confirm the Chained Beasts folder under **Settings**. Drag the ZIP into **Library** or choose **Import ZIP**.
 3. Accept the loader prompt if needed. Enable **Couch Online** in your active profile and launch modded.
 
@@ -20,7 +22,7 @@ The manager can adopt a matching existing plugin. Back up your saves separately 
 
 ### Standalone installer
 
-Download the standalone ZIP (`CouchOnline-0.2.6-standalone.zip`) containing `Install.cmd` and `Install.sh` from the release assets and extract it completely. The original v0.2.5 standalone ZIP was named `CouchOnline-0.2.5.zip`. Check the contents if you have an older download. GitHub's source archives contain neither installable package.
+Download [CouchOnline-0.2.6-standalone.zip](https://github.com/muhammad-sarosh/Chained-Beasts-Couch-Online/releases/download/v0.2.6/CouchOnline-0.2.6-standalone.zip) and extract it completely. This package includes both installers and works without BeastManager. The original v0.2.5 standalone ZIP was named `CouchOnline-0.2.5.zip`. Check the contents if you have an older download. GitHub's source archives contain neither installable package.
 
 The standalone installer checks the game build and backs up existing saves in the extracted folder's `Backups` directory before installing. Keep that folder if you want to retain the backup.
 
