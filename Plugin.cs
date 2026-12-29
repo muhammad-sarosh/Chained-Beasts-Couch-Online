@@ -12,7 +12,7 @@ using Il2CppInterop.Runtime.InteropTypes.Arrays;
 
 namespace CouchOnline;
 
-[BepInPlugin("chainedbeasts.couchonline", "Chained Beasts Couch Online", "0.2.6")]
+[BepInPlugin("chainedbeasts.couchonline", "Chained Beasts Couch Online", "1.0.0")]
 public sealed partial class Plugin : BasePlugin
 {
     internal static BepInEx.Logging.ManualLogSource LogSource;
@@ -90,7 +90,7 @@ public sealed partial class Plugin : BasePlugin
             }
 #endif
             AddComponent<Notice>();
-            Log.LogInfo("Couch Online 0.2.6 active");
+            Log.LogInfo("Couch Online 1.0.0 active");
         }
         catch (Exception ex)
         {

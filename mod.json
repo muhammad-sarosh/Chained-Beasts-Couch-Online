@@ -3,7 +3,7 @@
   "gameBuild": 27542405,
   "id": "couch-online",
   "name": "Couch Online",
-  "version": "0.2.6",
+  "version": "1.0.0",
   "scope": "everyone",
   "description": "Bring local players into a shared online party of four.",
   "configs": [

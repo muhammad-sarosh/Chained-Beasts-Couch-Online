@@ -83,7 +83,7 @@ def install():
     files = json.loads((ROOT / "Payload.json").read_text())
     pending = []
     upgrade = None
-    supported = {"9cf9c55f5f602dea2dfa308afb66561474a67a433dad90cad1a8bbd03529b24a", "fd04f9bf94edf41c339bbc2fb85dee01bad023ae0b38870f345ac3555d6e677d", "79cc4a7b2a094a7cb7b1b3a25bd7a2b7faea95aa2efc692495288b14c47bcc15", "5b588eaa075673563d32efb640985726537a1512a43fc84725524a5d921bfcf4", "ef83153849346a1bb95bddd77bba88e2cbc66eb80a37da8d76e15accde6c6273", "ca23b1527b8ff7400502fd369d18fcea07f82e847be57cfb0b2f79f120d1005f"}
+    supported = {"e04c3149c78f819393c328610a3194d172462f77aff9264574dfd669fbd4e546", "9cf9c55f5f602dea2dfa308afb66561474a67a433dad90cad1a8bbd03529b24a", "fd04f9bf94edf41c339bbc2fb85dee01bad023ae0b38870f345ac3555d6e677d", "79cc4a7b2a094a7cb7b1b3a25bd7a2b7faea95aa2efc692495288b14c47bcc15", "5b588eaa075673563d32efb640985726537a1512a43fc84725524a5d921bfcf4", "ef83153849346a1bb95bddd77bba88e2cbc66eb80a37da8d76e15accde6c6273", "ca23b1527b8ff7400502fd369d18fcea07f82e847be57cfb0b2f79f120d1005f"}
     plugin_name = "BepInEx/plugins/ChainedBeasts.CouchOnline.dll"
     installed = game / plugin_name
     known_install = installed.is_file() and digest(installed) in supported | {files[plugin_name]}
@@ -132,7 +132,7 @@ def install():
             for target in reversed(created):
                 target.unlink()
             raise
-    print("Couch Online 0.2.6 installed and verified.")
+    print("Couch Online 1.0.0 installed and verified.")
     print("Steam > Chained Beasts > Properties > General > Launch Options")
     print(LAUNCH)
 
